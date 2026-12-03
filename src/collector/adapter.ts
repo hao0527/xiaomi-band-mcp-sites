@@ -21,7 +21,16 @@ export function retryAfterMs(value:string|null,now:number):number|null {
 export class MiFitnessAdapter {
   private session:Session|null=null;
   constructor(private transport:Fetcher=nativeFetcher(),private sleep=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms)),private makeNonce?:()=>Uint8Array,private retryPolicy:RetryPolicy={}){}
-  async login(userId:string,passToken:string){this.session=null;this.session=await loginWithToken(this.transport,userId,passToken);}
+  async login(userId:string,passToken:string,observePassToken=false){
+    this.session=null;
+    this.session=await loginWithToken(this.transport,userId,passToken);
+    // loginWithToken validates both values with cookieValue, which preserves their bytes.
+    if(observePassToken){
+      try{
+        console.info(JSON.stringify({passToken_changed:this.session.passToken!==passToken}));
+      }catch{/* A log sink failure must not interrupt a successful login. */}
+    }
+  }
   // Session injection is backend-only and intended for deterministic tests / secret-store hydration.
   setSession(session:Session){this.session=session;}
   // Native-file lookup reuses the current backend session; it never logs in again.

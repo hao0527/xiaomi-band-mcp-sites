@@ -1,4 +1,4 @@
-import {RequestTrace} from './request-diagnostics.js';
+import {observePassTokenChange,RequestTrace} from './request-diagnostics.js';
 import {encryptRequest,rc4,text,unb64,auxiliaryEncrypted,nonce,pythonJSON,signedNonce} from './crypto.js';
 import {CollectorError,allowedURL,boundedText,nativeFetcher,type Fetcher,type RequestFailureDetails,type StepRetryAttempt} from './http.js';
 import {loginWithToken,type Session} from './auth.js';
@@ -25,11 +25,7 @@ export class MiFitnessAdapter {
     this.session=null;
     this.session=await loginWithToken(this.transport,userId,passToken);
     // loginWithToken validates both values with cookieValue, which preserves their bytes.
-    if(observePassToken){
-      try{
-        console.info(JSON.stringify({passToken_changed:this.session.passToken!==passToken}));
-      }catch{/* A log sink failure must not interrupt a successful login. */}
-    }
+    if(observePassToken)observePassTokenChange(this.session.passToken!==passToken);
   }
   // Session injection is backend-only and intended for deterministic tests / secret-store hydration.
   setSession(session:Session){this.session=session;}

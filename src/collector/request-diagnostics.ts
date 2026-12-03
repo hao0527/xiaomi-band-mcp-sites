@@ -1,6 +1,12 @@
 import {keys} from './models.js';
 import {networkFailure,type RequestFailureDetails,type RequestTransferDetails,type StepRetryAttempt} from './http.js';
 
+export function observePassTokenChange(changed:boolean):void {
+  try{
+    console.info(JSON.stringify({passToken_changed:changed}));
+  }catch{/* A log sink failure must not interrupt a successful login. */}
+}
+
 // This observer receives byte counts only. It never inspects source contents,
 // request parameters, headers, URLs or exception messages.
 export class RequestTrace {
